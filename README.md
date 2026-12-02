@@ -46,6 +46,12 @@ The project explores the following concepts:
 
 The project is being developed incrementally, with an emphasis on correctness, maintainability, and performance.
 
+## Project Leadership
+
+Limit Order Book is maintained by its co-leaders, who are responsible for the project's technical direction, architecture, and community development.
+
+Both co-leaders collaborate on design decisions, code reviews, and the long-term maintenance of the project.
+
 ## Contributing
 
 Limit Order Book is an open-source project and welcomes contributions from developers interested in C++, systems programming, financial markets, and performance engineering.
