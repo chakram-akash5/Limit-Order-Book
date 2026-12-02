@@ -50,8 +50,8 @@ The project is being developed incrementally, with an emphasis on correctness, m
 
 This project is led and maintained by:
 
-- **AKASH KUMAR CHAKRAM**([GitHub](https://github.com/chakram-akash5))— Co-Lead & Maintainer
-- **ANKITA PANDIT** — Co-Lead & Maintainer
+- **AKASH KUMAR CHAKRAM**([GitHub](https://github.com/chakram-akash5)) — Co-Lead & Maintainer
+- **ANKITA PANDIT**([GitHub](https://github.com/ankitapandit939)) — Co-Lead & Maintainer
 
 Both co-leads are responsible for the project's technical direction, architecture, code reviews, and community development.
 ## Contributing
