@@ -48,10 +48,12 @@ The project is being developed incrementally, with an emphasis on correctness, m
 
 ## Project Leadership
 
-Limit Order Book is maintained by its co-leaders, who are responsible for the project's technical direction, architecture, and community development.
+This project is led and maintained by:
 
-Both co-leaders collaborate on design decisions, code reviews, and the long-term maintenance of the project.
+- **AKASH KUMAR CHAKRAM**-*github.com/chakram-akash5* — Co-Lead & Maintainer
+- **ANKITA PANDIT** — Co-Lead & Maintainer
 
+Both co-leads are responsible for the project's technical direction, architecture, code reviews, and community development.
 ## Contributing
 
 Limit Order Book is an open-source project and welcomes contributions from developers interested in C++, systems programming, financial markets, and performance engineering.
