@@ -14,10 +14,33 @@ against this document.
   best ask. A SELL crosses when its price is less than or equal to the best
   bid.
 
-## 2. Order Fields
+## 2. Command and Order Fields
 
-Each order has: id (unique), side, price, quantity, type, time-in-force,
-and a sequence number assigned on arrival.
+### 2.1 Command sequencing metadata
+
+Every accepted command carries:
+
+- `global_sequence`: A globally unique, monotonically increasing sequence assigned by the global ingress sequencer.
+- `instrument_sequence`: A monotonically increasing sequence assigned within the target instrument.
+
+These sequence numbers define command ordering and replay semantics.
+
+### 2.2 Order fields
+
+Each new order contains:
+
+- `id`: Unique order identifier.
+- `instrument_id`: Target instrument identifier.
+- `side`: BUY or SELL.
+- `price`: Integer number of ticks.
+- `quantity`: Positive integer number of lots.
+- `type`: Supported order type.
+- `time_in_force`: Applicable time-in-force policy.
+- `instrument_sequence`: The instrument-local sequence associated with the order's accepted command.
+
+The `instrument_sequence` determines FIFO priority among orders at the same price level.
+
+The `global_sequence` is retained as command metadata for system-wide traceability and replay. It does not determine matching priority across instruments.
 
 ## 3. Priority Rules
 
