@@ -54,6 +54,11 @@ The system follows this logical flow:
 6. Process commands in that instrument's local sequence order.
 7. Emit execution and market events with their sequencing metadata.
 
+Instrument workers are logical execution units within the same application
+process. This design provides **in-process parallelism across instruments**;
+it does not define distributed sharding, separate matching-engine processes,
+or deployment across multiple machines.
+
 The precise queue, synchronization and persistence implementations are intentionally left to subsequent design decisions.
 
 ## 3. Core invariants
