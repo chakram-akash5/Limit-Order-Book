@@ -16,10 +16,23 @@ bool OrderBook::is_valid(const Order& order) const noexcept {
 void OrderBook::rest(Order order) {
     live_order_ids_.insert(order.id);
 
+    auto insert_by_sequence = [&order](auto& levels) {
+        auto& queue = levels[order.price];
+        const auto position = std::lower_bound(
+            queue.begin(),
+            queue.end(),
+            order.instrument_sequence,
+            [](const Order& resting, Sequence sequence) {
+                return resting.instrument_sequence < sequence;
+            }
+        );
+        queue.insert(position, order);
+    };
+
     if (order.side == Side::Buy) {
-        bids_[order.price].push_back(order);
+        insert_by_sequence(bids_);
     } else {
-        asks_[order.price].push_back(order);
+        insert_by_sequence(asks_);
     }
 }
 
@@ -122,10 +135,10 @@ std::optional<Price> OrderBook::best_ask() const noexcept {
 }
 
 Quantity OrderBook::quantity_at(Side side, Price price) const noexcept {
-    if (side == Side::Buy) {
-        const auto level = bids_.find(price);
-        if (level == bids_.end()) {
-            return 0;
+    const auto sum_level = [](const auto& levels, Price level_price) {
+        const auto level = levels.find(level_price);
+        if (level == levels.end()) {
+            return Quantity{0};
         }
 
         Quantity total = 0;
@@ -136,21 +149,11 @@ Quantity OrderBook::quantity_at(Side side, Price price) const noexcept {
             total += order.quantity;
         }
         return total;
-    }
+    };
 
-    const auto level = asks_.find(price);
-    if (level == asks_.end()) {
-        return 0;
-    }
-
-    Quantity total = 0;
-    for (const Order& order : level->second) {
-        if (order.quantity > std::numeric_limits<Quantity>::max() - total) {
-            return std::numeric_limits<Quantity>::max();
-        }
-        total += order.quantity;
-    }
-    return total;
+    return side == Side::Buy
+        ? sum_level(bids_, price)
+        : sum_level(asks_, price);
 }
 
 } // namespace lob
