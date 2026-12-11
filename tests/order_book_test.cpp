@@ -76,20 +76,18 @@ TEST(OrderBookTest, UsesPricePriorityBeforeOlderWorsePricedAsk) {
     EXPECT_EQ(book.quantity_at(Side::Sell, 103), 2);
 }
 
-TEST(OrderBookTest, UsesFifoWithinTheSamePriceLevel) {
+TEST(OrderBookTest, UsesInstrumentSequenceForFifoEvenIfSubmittedOutOfOrder) {
     OrderBook book;
-    ASSERT_TRUE(book.submit(Order{1, Side::Sell, 101, 2, 1}).accepted);
-    ASSERT_TRUE(book.submit(Order{2, Side::Sell, 101, 3, 2}).accepted);
+    ASSERT_TRUE(book.submit(Order{1, Side::Sell, 101, 2, 20}).accepted);
+    ASSERT_TRUE(book.submit(Order{2, Side::Sell, 101, 3, 10}).accepted);
 
-    const SubmitResult result = book.submit(Order{3, Side::Buy, 101, 4, 3});
+    const SubmitResult result = book.submit(Order{3, Side::Buy, 101, 2, 30});
 
     ASSERT_TRUE(result.accepted);
-    ASSERT_EQ(result.trades.size(), 2);
-    EXPECT_EQ(result.trades[0].resting_order_id, 1);
+    ASSERT_EQ(result.trades.size(), 1);
+    EXPECT_EQ(result.trades[0].resting_order_id, 2);
     EXPECT_EQ(result.trades[0].quantity, 2);
-    EXPECT_EQ(result.trades[1].resting_order_id, 2);
-    EXPECT_EQ(result.trades[1].quantity, 2);
-    EXPECT_EQ(book.quantity_at(Side::Sell, 101), 1);
+    EXPECT_EQ(book.quantity_at(Side::Sell, 101), 2);
 }
 
 TEST(OrderBookTest, RejectsInvalidAndDuplicateLiveOrders) {
