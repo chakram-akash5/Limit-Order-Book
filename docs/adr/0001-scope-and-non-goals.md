@@ -33,7 +33,8 @@ as a C++ library, with tests and benchmarks.
 - Networking, FIX, WebSocket, or REST gateways
 - Persistence, journaling, and crash recovery
 - Replication and high availability
-- Multi-symbol sharding and a sequencer service
+- Distributed multi-symbol sharding across processes or machines
+- A standalone sequencer service
 - Stop and stop-limit orders, auctions, and iceberg orders
 - Risk management and account or balance handling
 - Java components
@@ -63,13 +64,18 @@ The v1 matching engine will use a single-process, multi-threaded architecture:
 
 - Each instrument has one logical matching-engine writer.
 - Commands for an instrument are processed in its local sequence order.
-- Independent instruments may be processed concurrently.
+- Independent instruments may be processed concurrently within the same process.
 - A global ingress sequence provides system-wide command traceability.
 - Matching correctness and deterministic per-instrument replay take priority over raw throughput.
 
+This is **in-process parallelism**, not distributed sharding. Instrument workers
+are logical execution units within the same application process; they are not
+independent services or processes deployed across multiple machines.
+
 The following original non-goals remain unchanged:
 
-- Distributed deployment and distributed multi-symbol sharding.
+- Distributed deployment and distributed multi-symbol sharding across
+  processes or machines.
 - A standalone sequencer service.
 - Networking gateways, persistence, replication and high availability.
 
