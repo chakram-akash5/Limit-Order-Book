@@ -54,3 +54,25 @@ These are tracked in `ROADMAP.md` as future milestones.
   current team and hard to test.
 - Support many order types at once: rejected, correctness of the basic
   matching rules comes first.
+
+## Supersession and Scope Clarification
+
+**Concurrency scope update:** The original single-threaded v1 decision is superseded by [ADR-0002: Concurrency and Sequencing Architecture](0002-concurrency-and-sequencing.md).
+
+The v1 matching engine will use a single-process, multi-threaded architecture:
+
+- Each instrument has one logical matching-engine writer.
+- Commands for an instrument are processed in its local sequence order.
+- Independent instruments may be processed concurrently.
+- A global ingress sequence provides system-wide command traceability.
+- Matching correctness and deterministic per-instrument replay take priority over raw throughput.
+
+The following original non-goals remain unchanged:
+
+- Distributed deployment and distributed multi-symbol sharding.
+- A standalone sequencer service.
+- Networking gateways, persistence, replication and high availability.
+
+The global sequencer described in ADR-0002 is an internal in-process component, not a standalone distributed service.
+
+This amendment changes the concurrency scope only. Other scope decisions in this ADR remain subject to their own explicit architecture decisions.
