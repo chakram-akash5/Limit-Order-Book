@@ -18,14 +18,42 @@ against this document.
 
 ### 2.1 Command sequencing metadata
 
-Every accepted command carries:
+Every command that passes ingress validation and is accepted into the
+matching-engine processing stream receives:
 
 - `global_sequence`: A globally unique, monotonically increasing sequence assigned by the global ingress sequencer.
 - `instrument_sequence`: A monotonically increasing sequence assigned within the target instrument.
 
+The sequencing contract applies to new-order, cancel, and modify commands.
+
 These sequence numbers define command ordering and replay semantics.
 
-### 2.2 Order fields
+### 2.2 Command acceptance and rejection
+
+Commands have two distinct rejection stages:
+
+**Ingress rejection**
+
+- Commands that fail validation before acceptance into the matching-engine processing stream are not assigned either sequence number.
+- Examples include malformed commands, invalid quantity or price representations, and unknown instrument identifiers.
+- These rejections are outside the accepted-command stream.
+
+**Matching-engine rejection**
+
+- Commands accepted into the processing stream receive both sequence numbers before execution.
+- A command may subsequently be rejected by the matching engine.
+- Examples include duplicate live order identifiers, cancellation or modification of unknown orders, post-only orders that would cross, and FOK orders that cannot be filled completely.
+- Such rejections retain their assigned sequencing metadata and produce deterministic rejection events.
+
+A command being accepted into the processing stream does not imply that its
+requested operation will succeed.
+
+Ingress validation is limited to command structure, field representation,
+basic field constraints, and instrument routing. Checks that depend on the
+current state of an instrument's order book are performed by the matching
+engine in instrument sequence.
+
+### 2.3 Order fields
 
 Each new order contains:
 
@@ -88,6 +116,8 @@ Event ordering follows these rules:
 4. Consumers must use sequencing metadata rather than event arrival order to establish command history.
 
 Each event must retain the sequencing metadata of the command that produced it.
+Ingress rejections are not part of the accepted-command event stream and do not
+carry matching-engine sequencing metadata.
 
 ## 8. Invariants (must always hold)
 
@@ -109,13 +139,24 @@ Each event must retain the sequencing metadata of the command that produced it.
 - Cross-instrument live event arrival and completion order are not guaranteed to be deterministic.
 - Byte-identical system-wide merged output is not guaranteed by this specification. A canonical cross-instrument event-merging mechanism requires a separate design decision.
 
-
-
-
 ## 10. Rejection Reasons
 
-Invalid quantity, invalid price, duplicate order id, unknown order id,
-post-only would cross, FOK cannot be filled.
+Rejections are classified by the stage at which they occur.
+
+**Ingress rejections** (before acceptance into the matching-engine processing
+stream; no sequencing metadata is assigned):
+
+- Malformed command.
+- Invalid quantity or price representation / basic field constraint.
+- Unknown instrument identifier.
+
+**Matching-engine rejections** (after acceptance into the processing stream;
+both sequencing numbers are retained):
+
+- Duplicate live order id.
+- Unknown or already filled order id for cancel or modify.
+- Post-only order would cross.
+- FOK cannot be filled completely.
 
 ## 11. Testing Plan
 
