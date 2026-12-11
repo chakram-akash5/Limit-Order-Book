@@ -45,7 +45,7 @@ The `global_sequence` is retained as command metadata for system-wide traceabili
 ## 3. Priority Rules
 
 1. Better price first (higher bid, lower ask).
-2. At the same price, earlier sequence number first (FIFO).
+2. At the same price, the order with the earlier `instrument_sequence` has priority (FIFO).
 
 ## 4. Matching Rules
 
@@ -96,7 +96,7 @@ Each event must retain the sequencing metadata of the command that produced it.
 2. Quantity conservation: total quantity filled for an order never exceeds
    its original quantity.
 3. Every trade price equals the resting order's price.
-4. Within a price level, orders are in arrival order.
+4. Within a price level, orders are ordered by `instrument_sequence` (FIFO).
 5. No order appears in the book with zero remaining quantity.
 6. Order ids are unique among live orders.
 
