@@ -9,31 +9,45 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(limit_order_book
-    src/main.cpp
+function(lob_enable_warnings target)
+    if (MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+    else()
+        target_compile_options(${target} PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+endfunction()
+
+# Reusable matching-engine core. Application and tests link against this target.
+add_library(lob_core
     src/order_book.cpp
 )
 
-target_include_directories(limit_order_book
-    PRIVATE
+target_include_directories(lob_core
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-if (MSVC)
-    target_compile_options(limit_order_book PRIVATE /W4)
-else()
-    target_compile_options(limit_order_book PRIVATE
-        -Wall
-        -Wextra
-        -Wpedantic
-    )
-endif()
+lob_enable_warnings(lob_core)
+
+add_executable(limit_order_book
+    src/main.cpp
+)
+
+target_link_libraries(limit_order_book
+    PRIVATE
+        lob_core
+)
+
+lob_enable_warnings(limit_order_book)
 
 include(CTest)
 
 if (BUILD_TESTING)
     # Test sources are intentionally authored by project contributors.
-    # Once tests/*.cpp exists, CMake enables the pinned GoogleTest dependency.
     file(GLOB_RECURSE LOB_TEST_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp"
     )
@@ -57,23 +71,11 @@ if (BUILD_TESTING)
 
         target_link_libraries(lob_tests
             PRIVATE
+                lob_core
                 GTest::gtest_main
         )
 
-        target_include_directories(lob_tests
-            PRIVATE
-                ${CMAKE_CURRENT_SOURCE_DIR}/include
-        )
-
-        if (MSVC)
-            target_compile_options(lob_tests PRIVATE /W4)
-        else()
-            target_compile_options(lob_tests PRIVATE
-                -Wall
-                -Wextra
-                -Wpedantic
-            )
-        endif()
+        lob_enable_warnings(lob_tests)
 
         include(GoogleTest)
         gtest_discover_tests(lob_tests)
