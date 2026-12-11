@@ -1,7 +1,7 @@
 # ADR-0002: Concurrency and Sequencing Architecture
 
-- **Status:** Proposed
-- **Date:** 2026-12-11
+- **Status:** Accepted
+- - **Date:** 2026-12-11
 - **Deciders:** @chakram-akash5, @ankitapandit939
 - **Supersedes:** The single-threaded v1 concurrency decision in ADR-0001
 
