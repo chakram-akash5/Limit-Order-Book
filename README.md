@@ -133,6 +133,7 @@ The architecture is being specified incrementally before the corresponding compo
 
 - **[Akash Kumar Chakram](https://github.com/chakram-akash5)** — Co-Lead & Maintainer
 - **[Ankita Pandit](https://github.com/ankitapandit939)** — Co-Lead & Maintainer
+- **[Debam DAS](https://github.com/debam06)** -- Co-Lead & Maintainer
 
 The co-leads guide the project's technical direction, architecture, reviews, and community development.
 
